@@ -62,9 +62,9 @@ BEGIN
     end;
 
     local percent := 100 * total / n;
-    print(STRING(percent) + "% correct in " + STRING(elapsed) + " sec");
     if (((elapsed < ZZZZRecord) or (ZZZZRecord < 0)) and (percent == 100)) then
         ZZZZRecord = elapsed;
         print("PB BEATEN! " + elapsed + " seconds");
     end;
+    print(STRING(percent) + "% correct in " + STRING(elapsed) + " sec");
 END;

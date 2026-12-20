@@ -1,0 +1,43 @@
+EXPORT RegularPolygon(Sides, Length)
+BEGIN
+
+print("-- Regular Polygon --");
+
+// obtaining Triangle Angle Sum
+local angleSum;
+CASE
+    if (HAngle == 0) then
+        angleSum := PI;
+    end;
+    if (HAngle == 1) then
+        angleSum := 180;
+    end;
+    if (HAngle == 2) then
+        angleSum := 200;
+    end;
+end;
+
+// incircle
+local inradius := (Length / 2) / TAN(angleSum / Sides);
+local incircleArea := PI * inradius ^ 2;
+
+// circumcircle
+local circumradius := (Length / 2) / SIN(angleSum / Sides); 
+local circumcircleArea := PI * circumradius ^ 2;
+
+// polygon
+local perimeter := Sides * Length;
+local area := perimeter * inradius / 2; // i accidentally remade (1/2)aP lol
+
+
+print("Area: " + STRING(ROUND(area, 3)));
+print("Perimeter: " + STRING(ROUND(perimeter, 3)));
+
+print("Inradius/Apothem: " + STRING(ROUND(inradius, 3)));
+print("Incircle Area: " + STRING(ROUND(incircleArea, 3)));
+
+print("Radius/Circumradius: " + STRING(ROUND(circumradius, 3)));
+print("Circumcircle Area: " + STRING(ROUND(circumcircleArea, 3)));
+
+
+END;

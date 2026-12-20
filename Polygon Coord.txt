@@ -1,0 +1,155 @@
+EXPORT PolygonCoord(Points)
+BEGIN
+
+print("-- Polygon Coord --");
+
+// obtaining Triangle Angle Sum
+local angleSum;
+CASE
+    if (HAngle == 0) then
+        angleSum := PI;
+    end;
+    if (HAngle == 1) then
+        angleSum := 180;
+    end;
+    if (HAngle == 2) then
+        angleSum := 200;
+    end;
+end;
+
+if (Points == 3) then
+    local x1;
+    local y1;
+    local x2;
+    local y2;
+    local x3;
+    local y3;
+    input(x1, "Input", "x1: ");
+    input(y1, "Input", "y1: ");
+    input(x2, "Input", "x2: ");
+    input(y2, "Input", "y2: ");
+    input(x3, "Input", "x3: ");
+    input(y3, "Input", "y3: ");
+
+    if ((y2 - y1) * (x3 - x1) == (y3 - y1) * (x2 - x1)) then
+        // points are collinear, by a cross-multiplied slope test
+        print("A triangle's points cannot be collinear");
+    else
+        local a := √((x3 - x2) ^ 2 + (y3 - y2) ^ 2);
+        local b := √((x1 - x3) ^ 2 + (y1 - y3) ^ 2);
+        local c := √((x2 - x1) ^ 2 + (y3 - y1) ^ 2);
+        local A := ACOS((b ^ 2 + c ^ 2 - a ^ 2) / (2 * b * c));
+        local B := ACOS((c ^ 2 + a ^ 2 - b ^ 2) / (2 * c * a));
+        local C := ACOS((a ^ 2 + b ^ 2 - c ^ 2) / (2 * a * b));
+
+        local area := a * b * SIN(C) / 2;
+
+        local perimeter := a + b + c;
+
+        local circumradius := (a * b * c) / (4 * area);
+
+        local circumcenterX := (x1 * SIN(2 * A) + x2 * SIN(2 * B) + x3 * SIN(2 * C)) / (SIN(2 * A) + SIN(2 * B) + SIN(2 * C));
+        local circumcenterY := (y1 * SIN(2 * A) + y2 * SIN(2 * B) + y3 * SIN(2 * C)) / (SIN(2 * A) + SIN(2 * B) + SIN(2 * C));
+
+        local inradius := (2 * area) / perimeter;
+
+        local incenterX := (a * x1 + b * x2 + c * x3) / perimeter;
+        local incenterY := (a * y1 + b * y2 + c * y3) / perimeter;
+
+        local altitudeA := (2 * area) / a;
+        local altitudeB := (2 * area) / b;
+        local altitudeC := (2 * area) / c;
+
+        // WARNING: TAN(90 deg) gives an Error: inf result
+        local orthocenterX;
+        local orthocenterY;
+        CASE
+            if (ABS(A - angleSum / 2) < 1E-6) then
+                orthocenterX := x1;
+                orthocenterY := y1;
+            end;
+            if (ABS(B - angleSum / 2) < 1E-6) then
+                orthocenterX := x2;
+                orthocenterY := y2;
+            end;
+            if (ABS(C - angleSum / 2) < 1E-6) then
+                orthocenterX := x3;
+                orthocenterY := y3;
+            end;
+            default
+                orthocenterX := (x1 * TAN(A) + x2 * TAN(B) + x3 * TAN(C)) / (TAN(A) + TAN(B) + TAN(C));
+                orthocenterY := (y1 * TAN(A) + y2 * TAN(B) + y3 * TAN(C)) / (TAN(A) + TAN(B) + TAN(C));
+        end;
+
+        local medianA := √(2 * (b ^ 2 + c ^ 2) - a ^ 2) / 2;
+        local medianB := √(2 * (c ^ 2 + a ^ 2) - b ^ 2) / 2;
+        local medianC := √(2 * (a ^ 2 + b ^ 2) - c ^ 2) / 2;
+
+        local centroidX := (x1 + x2 + x3) / 3;
+        local centroidY := (y1 + y2 + y3) / 3;
+
+        local angleBisectorA := √(b * c * (1 - (a ^ 2) / ((b + c) ^ 2)));
+        local angleBisectorB := √(c * a * (1 - (b ^ 2) / ((c + a) ^ 2)));
+        local angleBisectorC := √(a * b * (1 - (c ^ 2) / ((a + b) ^ 2)));
+
+        print("Area: " + STRING(ROUND(area, 3)));
+
+        print("Perimeter: " + STRING(ROUND(perimeter, 3)));
+
+        print("Circumcenter: (" + STRING(ROUND(circumcenterX, 3)) + ", " + STRING(ROUND(circumcenterY, 3)) + ")");
+        
+        print("Incenter: (" + STRING(ROUND(incenterX, 3)) + ", " + STRING(ROUND(incenterY, 3)) + ")");
+        
+        print("Orthocenter: (" + STRING(ROUND(orthocenterX, 3)) + ", " + STRING(ROUND(orthocenterY, 3)) + ")");
+        
+        print("Centroid: (" + STRING(ROUND(centroidX, 3)) + ", " + STRING(ROUND(centroidY, 3)) + ")");
+
+        print("Circumradius: " + STRING(ROUND(circumradius, 3)));
+
+        print("Inradius: " + STRING(ROUND(inradius, 3)));
+
+        print("Altitudes: " + STRING(ROUND(altitudeA, 3)) + " , " + STRING(ROUND(altitudeB, 3)) + " , " + STRING(ROUND(altitudeC, 3)));
+
+        print("Medians: " + STRING(ROUND(medianA, 3)) + " , " + STRING(ROUND(medianB, 3)) + " , " + STRING(ROUND(medianC, 3)));
+
+        print("Angle Bisectors: " + STRING(ROUND(angleBisectorA, 3)) + ", " + STRING(ROUND(angleBisectorB, 3)) + ", " + STRING(ROUND(angleBisectorC, 3)));
+
+        // at the end to see better (since the terminal takes up all the space and you have to scroll up)
+        print("Sides: " + STRING(ROUND(a, 3)) + " , " + STRING(ROUND(b, 3)) + " , " + STRING(ROUND(c, 3)));
+
+        print("Angles: " + STRING(ROUND(A, 3)) + " , " + STRING(ROUND(B, 3)) + " , " + STRING(ROUND(C, 3)));
+
+    end;
+else
+    local pointsMatrix := MAKEMAT(0, Points, 2);
+
+    local i;
+    for i from 1 to Points do
+        input(pointsMatrix[i, 1], "Input", "x" + STRING(i) + ": ");
+        input(pointsMatrix[i, 2], "Input", "y" + STRING(i) + ": ");
+    end;
+
+    local areaSum := 0;
+    local perimeterSum := 0;
+    local centroidSumX := 0;
+    local centroidSumY := 0;
+    for i from 1 to Points - 1 do
+        areaSum := areaSum + pointsMatrix(i, 1) * pointsMatrix(i + 1, 2) - pointsMatrix(i, 2) * pointsMatrix(i + 1, 1);
+        perimeterSum := perimeterSum + √((pointsMatrix(i, 1) - pointsMatrix(i + 1, 1))^2 + (pointsMatrix(i, 2) - pointsMatrix(i + 1, 2))^2);
+        centroidSumX := centroidSumX + pointsMatrix(i, 1);
+        centroidSumY := centroidSumY + pointsMatrix(i, 2);
+    end;
+    areaSum := areaSum + pointsMatrix(Points, 1) * pointsMatrix(1, 2) - pointsMatrix(Points, 2) * pointsMatrix(1, 1);
+    perimeterSum := perimeterSum + √((pointsMatrix(Points, 1) - pointsMatrix(1, 1))^2 + (pointsMatrix(Points, 2) - pointsMatrix(1, 2))^2);
+    centroidSumX := (centroidSumX + pointsMatrix(Points, 1)) / Points;
+    centroidSumY := (centroidSumY + pointsMatrix(Points, 2)) / Points;
+
+
+    print("Area: " + STRING(ABS(areaSum) / 2));
+
+    print("Perimeter: " + STRING(perimeterSum));
+
+    print("Centroid: (" + STRING(centroidSumX) + ", " + STRING(centroidSumY) + ")");
+end;
+
+END;

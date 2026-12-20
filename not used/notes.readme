@@ -1,0 +1,13 @@
+PascalCase is used for parameters, except for in Triangle, where a and A are used to denote the side and angle
+
+camelCase is used for local variables
+
+
+
+control flow is lowercased, like 'input', 'local',
+except for 'EXPORT', 'BEGIN', and 'END' when used at the beginning and end of a program, and also KILL (used to terminate a program from any position, including helper functions)
+
+built-in math and CAS functions are ALLCAPS, like 'TRUNCATE', 'SIN'
+
+
+with if statements, () are always used around the condition

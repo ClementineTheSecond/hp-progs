@@ -1,0 +1,64 @@
+EXPORT ZZZZ()
+BEGIN
+    // Constants
+    local operString := "+-*/^";
+    // Variables
+    local oks := MAKEMAT(0, 10);
+    local elapsed := 0;
+    local total := 0;
+    local i;
+    local n := 5;
+    for i from 1 to n do
+        local a := RANDINT(2, 20);
+        local b := RANDINT(2, 20);
+        local c := RANDINT(2, 9);
+
+        // Get Target String
+        local target := "";
+        local j;
+        local flip := 1;
+        for j from 1 to 7 do
+            if (flip > 0) then
+                // Number
+                local num := RANDINT(1, 999) / (10 ^ RANDINT(0, 4));
+                target := target + STRING(num);
+                
+                flip := -1;
+            else
+                // Operators
+                local op := operString[RANDINT(1, 5), 1];
+                target := target + op;
+
+                flip := 1;
+            end;
+        end;
+
+        local t0 := TICKS; // time in ms
+        local ans;
+        input(ans, "", "", target);
+        elapsed := elapsed + (TICKS - t0) / 1000; // += dt in sec
+
+        local ok := 1;
+        local v1 := EXPR(target);
+        local v2 := EXPR(STRING(ans));
+        if ((TYPE(v1) == 0) and (TYPE(v2) == 0)) then // both values are real numbers
+            local eps := 1E-2;
+            if (v1 <> 0) then
+                eps := 10 ^ (FLOOR(LOG(ABS(v1))) - 2);
+            end;
+            if (ABS(v1 - v2) > eps) then
+                ok := 0;
+            end;
+        else
+            ok := 0;
+        end;
+
+        oks(i) := ok;
+        if (ok == 1) then
+            total := total + 1;
+        end;
+    end;
+
+    local percent := 100 * total / n;
+    print(STRING(percent) + "% correct in " + STRING(elapsed) + " sec");
+END;

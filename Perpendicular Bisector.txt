@@ -1,0 +1,42 @@
+EXPORT PerpendicularBisector(x1, y1, x2, y2)
+BEGIN
+
+print("-- Perpendicular Bisector --");
+
+local midpointX := (x1 + x2) / 2;
+local midpointY := (y1 + y2) / 2;
+
+local dx := x1 - x2;
+local dy := y1 - y2;
+
+local gcd := CAS.gcd(dx, dy);
+
+local a := dx / gcd;
+local b := -dy / gcd;
+
+if (a < 0) then
+    a := -a;
+    b := -b;
+end;
+
+local c = -(a * midpointX - b * midpointY); // ax + by + c = 0 => c = -(a * x_m + b * y_m)
+
+
+local bSign;
+local cSign;
+
+if (b > 0) then
+    bSign := " - ";
+else
+    bSign := " + ";
+end;
+
+if (c > 0) then
+    cSign := " + ";
+else
+    cSign := " - ";
+end;
+
+print(STRING(ROUND(a, 3)) + "x" + bSign + STRING(ROUND(ABS(b), 3)) + "y" + cSign + STRING(ROUND(ABS(c), 3)) + " = 0");
+
+END;

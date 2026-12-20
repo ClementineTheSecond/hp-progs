@@ -1,0 +1,6 @@
+EXPORT HIWRLD()
+BEGIN
+
+msgbox("Hello World!");
+
+END;

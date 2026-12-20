@@ -1,0 +1,287 @@
+SSASolve(S1, S2, A1)
+BEGIN
+    local components := MAKEMAT(0, 2, 3);
+    components(1, 1) := S1;
+    components(1, 2) := S2;
+    components(2, 1) := A1;
+    local sinb1 := S2 * SIN(A1) / S1;
+
+    local angleSum;
+    CASE
+        if (HAngle == 0) then
+            angleSum := PI;
+        end;
+        if (HAngle == 1) then
+            angleSum := 180;
+        end;
+        if (HAngle == 2) then
+            angleSum := 200;
+        end;
+    end;
+
+    if (A1 >= angleSum / 2) then
+        // not ambiguous
+        if (S1 > S2) then
+            // 1 solution
+            components(2, 2) := ASIN(S2 * SIN(A1) / S1);
+            components(2, 3) := angleSum - components(2, 2) - A1;
+            components(1, 3) := S1 * SIN(components(2, 3)) / SIN(A1);
+        else
+            print("-- Triangle --");
+            print("No Such Triangle");
+            KILL;
+        end;
+    else
+        if (ABS(sinb1 - 1) < 1E-12) then // to account for floating-point error
+            // 1 solution
+            components(1, 3) := √(S2 ^ 2 - S1 ^ 2);
+            components(2, 2) := angleSum / 2;
+            components(2, 3) := angleSum / 2 - A1;
+        else
+            if (sinb1 > 1) then
+                print("-- Triangle --");
+                print("No Such Triangle");
+                KILL;
+            else
+                // 2 solutions
+                local angleChoice;
+                choose(angleChoice, "Ambiguous Case (SSA)", "Acute Triangle (B < " + STRING(angleSum / 2) + ")", "Obtuse Triangle (B > " + STRING(angleSum / 2) + ")");
+
+                if (angleChoice == 1) then
+                    // Acute
+                    components(2, 2) := ASIN(sinb1);
+                    components(2, 3) := angleSum - A1 - components(2, 2);
+                    components(1, 3) := S1 * SIN(components(2, 3)) / SIN(A1);
+                else
+                    // Obtuse
+                    components(2, 2) := angleSum - ASIN(sinb1);
+                    components(2, 3) := angleSum - A1 - components(2, 2);
+                    components(1, 3) := S1 * SIN(components(2, 3)) / SIN(A1);
+                end;
+            end;
+        end;
+    end;
+    return components;
+END;
+
+EXPORT TRI(a, A, b, B, c, C) // lowercase is side, UPPERCASE is angle
+BEGIN
+
+// obtaining Triangle Angle Sum
+local angleSum;
+CASE
+    if (HAngle == 0) then
+        angleSum := PI;
+    end;
+    if (HAngle == 1) then
+        angleSum := 180;
+    end;
+    if (HAngle == 2) then
+        angleSum := 200;
+    end;
+end;
+
+// inputs
+local sidesUnused := 0;
+local anglesUnused := 0;
+
+if (a == 0) then
+    sidesUnused := sidesUnused + 1;
+end;
+
+if (b == 0) then
+    sidesUnused := sidesUnused + 1;
+end;
+
+if (c == 0) then
+    sidesUnused := sidesUnused + 1;
+end;
+
+if (A == 0) then
+    anglesUnused := anglesUnused + 1;
+end;
+
+if (B == 0) then
+    anglesUnused := anglesUnused + 1;
+end;
+
+if (C == 0) then
+    anglesUnused := anglesUnused + 1;
+end;
+
+
+// discarding impossible cases
+if ((sidesUnused + anglesUnused) <> 3) then
+    return "3 inputs required";
+    // technically you can do it with 4-6 but i'm lazy and not adding that and also if you have 4 values you should just put 3 anyways
+end;
+
+if (anglesUnused == 0) then
+    return "Sides are required for scale";
+end;
+
+if ((a < 0) or (b < 0) or (c < 0)) then
+    return "Sides must be positive";
+end;
+
+if (A + B + C >= angleSum) then // or equal to since the case where 3 angles are given is discarded
+    return "Sum of given angles must be less than 180";
+end;
+
+if ((A < 0) or (B < 0) or (C < 0)) then
+    return "Angles must be positive";
+end;
+
+
+// determining congruency combination
+if (sidesUnused == 0) then
+    // SSS
+    if ((a + b <= c) or (b + c <= a) or (c + a <= b)) then
+        return "Every side must be smaller than the sum of the other 2 sides";
+    end;
+    A := ACOS((b ^ 2 + c ^ 2 - a ^ 2) / (2 * b * c));
+    B := ACOS((c ^ 2 + a ^ 2 - b ^ 2) / (2 * c * a));
+    C := ACOS((a ^ 2 + b ^ 2 - c ^ 2) / (2 * a * b));
+end;
+
+if (sidesUnused == 1) then
+    CASE
+        // SAS, since an angle is known and the opposing side isn't
+        if ((a == 0) and (A <> 0)) then
+            a := √(b ^ 2 + c ^ 2 - 2 * b * c * COS(A));
+            B := ACOS((c ^ 2 + a ^ 2 - b ^ 2) / (2 * c * a));
+            C := ACOS((a ^ 2 + b ^ 2 - c ^ 2) / (2 * a * b));
+        end;
+        if ((b == 0) and (B <> 0)) then
+            b := √(c ^ 2 + a ^ 2 - 2 * c * a * COS(B));
+            C := ACOS((a ^ 2 + b ^ 2 - c ^ 2) / (2 * a * b));
+            A := ACOS((b ^ 2 + c ^ 2 - a ^ 2) / (2 * b * c));
+        end;
+        if ((c == 0) and (C <> 0)) then
+            c := √(a ^ 2 + b ^ 2 - 2 * a * b * COS(C));
+            A := ACOS((b ^ 2 + c ^ 2 - a ^ 2) / (2 * b * c));
+            B := ACOS((c ^ 2 + a ^ 2 - b ^ 2) / (2 * c * a)); 
+        end;
+        // SSA, by exclusion of other cases
+        default
+            CASE
+                if (a == 0) then
+                    if (B <> 0) then
+                        local triangleComponents := SSASolve(b, c, B);
+                        a := triangleComponents(1, 3);
+                        C := triangleComponents(2, 2);
+                        A := triangleComponents(2, 3);
+                    else
+                        local triangleComponents := SSASolve(c, b, C);
+                        a := triangleComponents(1, 3);
+                        A := triangleComponents(2, 2);
+                        B := triangleComponents(2, 3);
+                    end;
+                end;
+                if (b == 0) then
+                    if (C <> 0) then
+                        local triangleComponents := SSASolve(c, a, C);
+                        b := triangleComponents(1, 3);
+                        A := triangleComponents(2, 2);
+                        B := triangleComponents(2, 3);
+                    else
+                        local triangleComponents := SSASolve(a, c, A);
+                        b := triangleComponents(1, 3);
+                        B := triangleComponents(2, 2);
+                        C := triangleComponents(2, 3);
+                    end;
+                end;
+                if (c == 0) then
+                    if (A <> 0) then
+                        local triangleComponents := SSASolve(a, b, A);
+                        c := triangleComponents(1, 3);
+                        B := triangleComponents(2, 2);
+                        C := triangleComponents(2 ,3);
+                    else
+                        local triangleComponents := SSASolve(b, a, B);
+                        c := triangleComponents(1, 3);
+                        C := triangleComponents(2, 2);
+                        A := triangleComponents(2, 3);
+                    end;
+                end;      
+            end;
+    end;
+end;
+
+if (sidesUnused == 2) then
+    // ASA and AAS work the same
+
+    // get last angle
+    CASE
+        if (A == 0) then
+            A := angleSum - B - C;
+        end;
+        if (B == 0) then
+            B := angleSum - C - A;
+        end;
+        if (C == 0) then
+            C := angleSum - A - B;
+        end;
+    end;
+
+    // get other sides
+    CASE
+        if (a <> 0) then
+            b := a * SIN(B) / SIN(A);
+            c := a * SIN(C) / SIN(A);
+        end;
+        if (b <> 0) then
+            c := b * SIN(C) / SIN(B);
+            a := b * SIN(A) / SIN(B);
+        end;
+        if (c <> 0) then
+            a := c * SIN(A) / SIN(C);
+            b := c * SIN(B) / SIN(C);
+        end;
+    end;
+end;
+
+
+// advanced properties
+local area := a * b * SIN(C) / 2;
+
+local perimeter := a + b + c;
+
+local circumradius := (a * b * c) / (4 * area);
+
+local inradius := (2 * area) / perimeter;
+
+local altitudeA := (2 * area) / a;
+local altitudeB := (2 * area) / b;
+local altitudeC := (2 * area) / c;
+
+local medianA := √(2 * (b ^ 2 + c ^ 2) - a ^ 2) / 2;
+local medianB := √(2 * (c ^ 2 + a ^ 2) - b ^ 2) / 2;
+local medianC := √(2 * (a ^ 2 + b ^ 2) - c ^ 2) / 2;
+
+local angleBisectorA := √(b * c * (1 - (a ^ 2) / ((b + c) ^ 2)));
+local angleBisectorB := √(c * a * (1 - (b ^ 2) / ((c + a) ^ 2)));
+local angleBisectorC := √(a * b * (1 - (c ^ 2) / ((a + b) ^ 2)));
+
+print("-- Triangle --");
+
+print("Area: " + STRING(ROUND(area, 3)));
+
+print("Perimeter: " + STRING(ROUND(perimeter, 3)));
+
+print("Circumradius: " + STRING(ROUND(circumradius, 3)));
+
+print("Inradius: " + STRING(ROUND(inradius, 3)));
+
+print("Altitudes: " + STRING(ROUND(altitudeA, 3)) + " , " + STRING(ROUND(altitudeB, 3)) + " , " + STRING(ROUND(altitudeC, 3)));
+
+print("Medians: " + STRING(ROUND(medianA, 3)) + " , " + STRING(ROUND(medianB, 3)) + " , " + STRING(ROUND(medianC, 3)));
+
+print("Angle Bisectors: " + STRING(ROUND(angleBisectorA, 3)) + ", " + STRING(ROUND(angleBisectorB, 3)) + ", " + STRING(ROUND(angleBisectorC, 3)));
+
+// at the end to see better (since the terminal takes up all the space and you have to scroll up)
+print("Sides: " + STRING(ROUND(a, 3)) + " , " + STRING(ROUND(b, 3)) + " , " + STRING(ROUND(c, 3)));
+
+print("Angles: " + STRING(ROUND(A, 3)) + " , " + STRING(ROUND(B, 3)) + " , " + STRING(ROUND(C, 3)));
+
+END;

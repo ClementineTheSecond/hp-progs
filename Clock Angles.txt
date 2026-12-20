@@ -1,0 +1,22 @@
+EXPORT ClockAngles(Hours, Minutes)
+BEGIN
+
+// doesn't allow hours to be 0, sorry
+if ((Hours < 1) or (Hours > 12) or (FP(Hours) <> 0) or (Minutes < 0) or (Minutes >= 60)) then
+    return "Impossible Time Given";
+end;
+
+local hourHandAngle := (Hours * 30 + Minutes / 2) MOD 360;
+local minuteHandAngle := (Minutes * 6) MOD 360;
+
+local angle = ABS(hourHandAngle - minuteHandAngle);
+if (angle > 180) then
+    angle := 360 - angle;
+end;
+
+print("-- Clock Angles --");
+
+print("Small Angle: " + STRING(angle));
+print("Large Angle: " + STRING(360 - angle));
+
+END;

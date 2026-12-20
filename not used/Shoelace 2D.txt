@@ -1,0 +1,29 @@
+EXPORT Shoelace2D(Points)
+BEGIN
+
+local pointsMatrix := MAKEMAT(0, Points, 2);
+
+local i;
+for i from 1 to Points do
+    input(pointsMatrix[i, 1], "Input", "x" + STRING(i) + ": ");
+    input(pointsMatrix[i, 2], "Input", "y" + STRING(i) + ": ");
+end;
+
+local areaSum := 0;
+local perimeterSum := 0;
+for i from 1 to Points - 1 do
+    areaSum := areaSum + pointsMatrix(i, 1) * pointsMatrix(i + 1, 2) - pointsMatrix(i, 2) * pointsMatrix(i + 1, 1);
+    perimeterSum := perimeterSum + √((pointsMatrix(i, 1) - pointsMatrix(i + 1, 1))^2 + (pointsMatrix(i, 2) - pointsMatrix(i + 1, 2))^2);
+end;
+areaSum := areaSum + pointsMatrix(Points, 1) * pointsMatrix(1, 2) - pointsMatrix(Points, 2) * pointsMatrix(1, 1);
+perimeterSum := perimeterSum + √((pointsMatrix(Points, 1) - pointsMatrix(1, 1))^2 + (pointsMatrix(Points, 2) - pointsMatrix(1, 2))^2);
+
+// print(); // maybe add this if clearing is wanted
+print("-- Shoelace 2D --");
+
+print("Area: " + STRING(ABS(areaSum) / 2));
+
+print("Perimeter: " + STRING(perimeterSum));
+
+
+END;

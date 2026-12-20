@@ -1,0 +1,15 @@
+EXPORT HoursMinutesSeconds(Hours)
+BEGIN
+
+print("-- Hours Minutes --");
+
+local intHours := TRUNCATE(Hours, 0);
+local minutes := 60 * (Hours - intHours);
+local intMinutes := TRUNCATE(minutes, 0);
+local seconds := 60 * (minutes - intMinutes);
+
+local timeString := STRING(intHours) + " hr " + STRING(intMinutes) + " min " + STRING(seconds) + " sec";
+
+print(timeString);
+
+END;

@@ -19,7 +19,7 @@ BEGIN
         local target := "";
         local j;
         local flip := 1;
-        for j from 1 to 7 do
+        for j from 1 to 9 do
             if (flip > 0) then
                 // Number
                 local num := RANDINT(1, 999) / (10 ^ RANDINT(0, 4));

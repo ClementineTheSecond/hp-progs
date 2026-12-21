@@ -9,7 +9,7 @@ BEGIN
     local elapsed := 0;
     local total := 0;
     local i;
-    local n := 5;
+    local n := 3;
     for i from 1 to n do
         local a := RANDINT(2, 20);
         local b := RANDINT(2, 20);
@@ -61,10 +61,9 @@ BEGIN
         end;
     end;
 
-    local percent := 100 * total / n;
-    if (((elapsed < ZZZZRecord) or (ZZZZRecord < 0)) and (percent == 100)) then
-        ZZZZRecord = elapsed;
-        print("PB BEATEN! " + elapsed + " seconds");
+    if (((elapsed < ZZZZRecord) or (ZZZZRecord < 0)) and (total == n)) then
+        ZZZZRecord := elapsed;
+        print("PB BEATEN! " + STRING(elapsed) + " seconds");
     end;
-    print(STRING(percent) + "% correct in " + STRING(elapsed) + " sec");
+    print(STRING(total) + " / " + STRING(n) + " correct in " + STRING(elapsed) + " sec");
 END;
